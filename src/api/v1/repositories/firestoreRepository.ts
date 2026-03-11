@@ -1,28 +1,24 @@
 import { db } from "../config/firebaseConfig";
 import { DocumentReference, QuerySnapshot } from "firebase-admin/firestore";
-import { Product } from "../models/productModel";
-import { ProductCreateRequest } from "../models/productCreateRequestModel";
-import { ProductDTO } from "../models/productDTO";
+import { Project } from "../models/projectModel";
+import { ProjectCreateRequest } from "../models/projectCreateRequestModel";
+import { ProjectDTO } from "../models/projectDTO";
 
-export const addProduct = async (item:ProductCreateRequest): Promise<string> => {
+export const addProject = async (item:ProjectCreateRequest): Promise<string> => {
 
-    const docRef: DocumentReference = db.collection("products").doc();
+    const docRef: DocumentReference = db.collection("projects").doc("4");
 
-    const itemEntity: Product = {
+    const itemEntity: Project = {
         name: item.name,
-        sku: item.sku,
-        quantity: item.quantity,
-        price: item.price,
-        category: item.category,
-        createdAt: new Date(),
-        updatedAt: new Date(),
+        status: item.status,
+        createdAt: new Date()
     }
     await docRef.set(itemEntity);
     return docRef.id;
 };
 
-export const getProductById = async (id: string): Promise<ProductDTO | undefined> => {
-    const docRef: DocumentReference = db.collection("products").doc(id);
+export const getProjectById = async (id: string): Promise<ProjectDTO | undefined> => {
+    const docRef: DocumentReference = db.collection("projects").doc(id);
 
     const doc = await docRef.get();
 
@@ -32,59 +28,46 @@ export const getProductById = async (id: string): Promise<ProductDTO | undefined
         return {
             id: doc.id,
             name: data!.name,
-            sku: data!.sku,
-            quantity: data!.quantity,
-            price: data!.price,
-            category: data!.category,
-            createdAt: data!. createdAt,
-            updatedAt: data!.updatedAt
-
+            status: data!.status,
+            createdAt: data!. createdAt
         }
     } else {
-        console.log("No such product!");
+        console.log("No such project!");
     }
 };
 
-export const getProducts = async (): Promise<Array<ProductDTO> | undefined> => {
+export const getProjects = async (): Promise<Array<ProjectDTO> | undefined> => {
 
-    const snapshot: QuerySnapshot = await db.collection("products").get();
+    const snapshot: QuerySnapshot = await db.collection("projects").get();
 
-    const products: ProductDTO[] = []
+    const projects: ProjectDTO[] = []
     snapshot.forEach((doc) => {
         let data = doc.data();
-        products.push({
+        projects.push({
             id: doc.id,
             name: data!.name,
-            sku: data!.sku,
-            quantity: data!.quantity,
-            price: data!.price,
-            category: data!.category,
-            createdAt: data!. createdAt,
-            updatedAt: data!.updatedAt
+            status: data!.status,
+            createdAt: data!. createdAt
         });
     });
 
-    return products;
+    return projects;
 };
 
-export const updateProducts = async (id: string , item: ProductCreateRequest): Promise<void> => {
+export const updateProjects = async (id: string , item: ProjectCreateRequest): Promise<void> => {
 
-    const docRef: DocumentReference = db.collection("products").doc(id);
+    const docRef: DocumentReference = db.collection("projects").doc(id);
 
     await docRef.update({
         name: item.name,
-        sku: item.sku,
-        quantity: item.quantity,
-        price: item.price,
-        category: item.category,
-        updatedAt: new Date(),
+        status: item.status
     });
     return;
 };
 
-export const deleteProduct = async (id: string): Promise<void> => {
+export const deleteProject = async (id: string): Promise<void> => {
 
-    const docRef: DocumentReference = db.collection("products").doc(id);
+    const docRef: DocumentReference = db.collection("projects").doc(id);
 
     await docRef.delete();
 };
